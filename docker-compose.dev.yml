@@ -1,0 +1,42 @@
+version: '3.9'
+
+# Development-specific docker-compose overrides
+services:
+  app:
+    build:
+      target: builder  # Use builder stage for development
+    volumes:
+      - ./src:/app/src:ro  # Mount source for live reload
+      - ./tests:/app/tests:ro
+    environment:
+      - NODE_ENV=development
+      - LOG_LEVEL=debug
+    command: npm run dev
+
+  # Development tools
+  adminer:
+    image: adminer:latest
+    container_name: linkedin-adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      - ADMINER_DEFAULT_SERVER=postgres
+    depends_on:
+      - postgres
+    networks:
+      - linkedin-network
+
+  # Redis Commander (Redis GUI)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: linkedin-redis-commander
+    restart: unless-stopped
+    ports:
+      - "8082:8081"
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    depends_on:
+      - redis
+    networks:
+      - linkedin-network
